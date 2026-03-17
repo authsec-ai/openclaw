@@ -173,6 +173,76 @@ openclaw models status
 Run `openclaw models status` to confirm which profile is expiring. If the profile
 is missing, rerun `claude setup-token` and paste the token again.
 
+## Authsec Plugin (Gateway Auth)
+
+Authsec is an optional **gateway auth** provider — agent-native auth with SPIFFE workload identity and voice auth. It replaces the shared token/password with per-user JWT validation against an AuthSec issuer.
+
+### Why Authsec?
+
+- **Per-user identity** instead of a shared gateway token
+- **SPIFFE workload identity** for zero-trust service mesh environments
+- **Voice auth** support for hands-free assistant interaction
+- **Zero breaking changes** — all existing auth modes continue to work
+
+### Quick start (hosted free tier)
+
+Add to `openclaw.json`:
+
+```jsonc
+{
+  "gateway": {
+    "auth": {
+      "mode": "authsec"
+    }
+  }
+}
+```
+
+That's it. Tokens are validated against `https://api.authsec.dev` by default.
+
+### Self-hosted Authsec
+
+```jsonc
+{
+  "gateway": {
+    "auth": {
+      "mode": "authsec",
+      "authsec": {
+        "issuerUrl": "https://authsec.mycompany.com",
+        "audience": "openclaw",
+        "allowUsers": ["admin@mycompany.com", "dev@mycompany.com"]
+      }
+    }
+  }
+}
+```
+
+Or via environment:
+
+```bash
+AUTHSEC_ISSUER_URL=https://authsec.mycompany.com openclaw gateway
+```
+
+### Configuration reference
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `gateway.auth.mode` | `"authsec"` | — | Enables Authsec auth |
+| `gateway.auth.authsec.issuerUrl` | `string` | `https://api.authsec.dev` | OIDC issuer URL |
+| `gateway.auth.authsec.audience` | `string` | — | Expected JWT audience claim |
+| `gateway.auth.authsec.allowUsers` | `string[]` | — | User allowlist (emails/subjects) |
+
+| Env Variable | Default | Description |
+|---|---|---|
+| `AUTHSEC_ISSUER_URL` | `https://api.authsec.dev` | Overrides `authsec.issuerUrl` |
+
+### Security notes
+
+- Tokens are validated via the issuer's OIDC userinfo endpoint or AuthSec native permissions API
+- OIDC discovery endpoints are cached for 5 minutes
+- All existing security features (CORS, rate limiting, no-new-privileges) remain active
+- Authsec mode skips shared-secret generation at startup (no token/password needed)
+
 ## Requirements
 
 - Anthropic subscription account (for `claude setup-token`)

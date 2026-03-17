@@ -120,7 +120,32 @@ export type GatewayControlUiConfig = {
   dangerouslyDisableDeviceAuth?: boolean;
 };
 
-export type GatewayAuthMode = "none" | "token" | "password" | "trusted-proxy";
+export type GatewayAuthMode = "none" | "token" | "password" | "trusted-proxy" | "authsec";
+
+/**
+ * Authsec plugin – agent-native auth with SPIFFE workload identity + voice auth.
+ * When gateway.auth.mode is "authsec", incoming Bearer tokens are validated as JWTs
+ * against the configured AuthSec issuer (OIDC discovery + JWKS verification).
+ * Supports both hosted (https://api.authsec.dev) and self-hosted instances.
+ */
+export type GatewayAuthSecConfig = {
+  /**
+   * AuthSec issuer URL for OIDC discovery (/.well-known/openid-configuration).
+   * Hosted free tier default: "https://api.authsec.dev"
+   * Self-hosted example: "https://authsec.mycompany.com"
+   */
+  issuerUrl?: string;
+  /**
+   * Optional audience claim to validate in incoming JWTs.
+   * When set, tokens without this audience are rejected.
+   */
+  audience?: string;
+  /**
+   * Optional allowlist of user emails/subjects that can access the gateway.
+   * If empty or omitted, all authenticated AuthSec users are allowed.
+   */
+  allowUsers?: string[];
+};
 
 /**
  * Configuration for trusted reverse proxy authentication.
@@ -163,6 +188,12 @@ export type GatewayAuthConfig = {
    * Required when mode is "trusted-proxy".
    */
   trustedProxy?: GatewayTrustedProxyConfig;
+  /**
+   * Authsec plugin – agent-native auth with SPIFFE workload identity + voice auth.
+   * Configuration for authsec auth mode.
+   * Required when mode is "authsec".
+   */
+  authsec?: GatewayAuthSecConfig;
 };
 
 export type GatewayAuthRateLimitConfig = {

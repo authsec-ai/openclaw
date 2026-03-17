@@ -1,6 +1,7 @@
 import type { IncomingMessage } from "node:http";
 import type {
   GatewayAuthConfig,
+  GatewayAuthSecConfig,
   GatewayTailscaleMode,
   GatewayTrustedProxyConfig,
 } from "../config/config.js";
@@ -12,6 +13,8 @@ import {
   type AuthRateLimiter,
   type RateLimitCheckResult,
 } from "./auth-rate-limit.js";
+// Authsec plugin – agent-native auth with SPIFFE workload identity + voice auth
+import { verifyAuthSecToken } from "./auth-authsec.js";
 import { resolveGatewayCredentialsFromValues } from "./credentials.js";
 import {
   isLocalishHost,
@@ -21,7 +24,7 @@ import {
   resolveClientIp,
 } from "./net.js";
 
-export type ResolvedGatewayAuthMode = "none" | "token" | "password" | "trusted-proxy";
+export type ResolvedGatewayAuthMode = "none" | "token" | "password" | "trusted-proxy" | "authsec";
 export type ResolvedGatewayAuthModeSource =
   | "override"
   | "config"
@@ -36,6 +39,8 @@ export type ResolvedGatewayAuth = {
   password?: string;
   allowTailscale: boolean;
   trustedProxy?: GatewayTrustedProxyConfig;
+  /** Authsec plugin config (used when mode is "authsec"). */
+  authsec?: GatewayAuthSecConfig;
 };
 
 export type GatewayAuthResult = {
@@ -47,7 +52,8 @@ export type GatewayAuthResult = {
     | "tailscale"
     | "device-token"
     | "bootstrap-token"
-    | "trusted-proxy";
+    | "trusted-proxy"
+    | "authsec";
   user?: string;
   reason?: string;
   /** Present when the request was blocked by the rate limiter. */
@@ -233,6 +239,9 @@ export function resolveGatewayAuth(params: {
     if (authOverride.trustedProxy !== undefined) {
       authConfig.trustedProxy = authOverride.trustedProxy;
     }
+    if (authOverride.authsec !== undefined) {
+      authConfig.authsec = authOverride.authsec;
+    }
   }
   const env = params.env ?? process.env;
   const tokenRef = resolveSecretInputRef({ value: authConfig.token }).ref;
@@ -248,6 +257,7 @@ export function resolveGatewayAuth(params: {
   const token = resolvedCredentials.token;
   const password = resolvedCredentials.password;
   const trustedProxy = authConfig.trustedProxy;
+  const authsec = authConfig.authsec;
 
   let mode: ResolvedGatewayAuth["mode"];
   let modeSource: ResolvedGatewayAuth["modeSource"];
@@ -272,6 +282,13 @@ export function resolveGatewayAuth(params: {
     authConfig.allowTailscale ??
     (params.tailscaleMode === "serve" && mode !== "password" && mode !== "trusted-proxy");
 
+  // Authsec plugin: resolve issuer URL from env if not in config
+  let resolvedAuthsec = authsec;
+  if (mode === "authsec" && !resolvedAuthsec) {
+    const issuerUrl = env.AUTHSEC_ISSUER_URL || "https://api.authsec.dev";
+    resolvedAuthsec = { issuerUrl };
+  }
+
   return {
     mode,
     modeSource,
@@ -279,6 +296,7 @@ export function resolveGatewayAuth(params: {
     password,
     allowTailscale,
     trustedProxy,
+    authsec: resolvedAuthsec,
   };
 }
 
@@ -316,6 +334,10 @@ export function assertGatewayAuthConfigured(
         "gateway auth mode is trusted-proxy, but trustedProxy.userHeader is empty (set gateway.auth.trustedProxy.userHeader)",
       );
     }
+  }
+  // Authsec plugin validation — issuerUrl is optional (defaults to hosted)
+  if (auth.mode === "authsec") {
+    // No hard requirements — issuerUrl defaults to https://api.authsec.dev
   }
 }
 
@@ -395,6 +417,19 @@ export async function authorizeGatewayConnect(
 
     if ("user" in result) {
       return { ok: true, method: "trusted-proxy", user: result.user };
+    }
+    return { ok: false, reason: result.reason };
+  }
+
+  // Authsec plugin – agent-native auth with SPIFFE workload identity + voice auth
+  if (auth.mode === "authsec") {
+    if (!connectAuth?.token) {
+      return { ok: false, reason: "authsec_token_missing" };
+    }
+    const authsecConfig = auth.authsec ?? { issuerUrl: "https://api.authsec.dev" };
+    const result = await verifyAuthSecToken(connectAuth.token, authsecConfig);
+    if (result.ok) {
+      return { ok: true, method: "authsec", user: result.user };
     }
     return { ok: false, reason: result.reason };
   }

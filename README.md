@@ -47,6 +47,67 @@ Model note: while many providers/models are supported, for the best experience a
 - Models config + CLI: [Models](https://docs.openclaw.ai/concepts/models)
 - Auth profile rotation (OAuth vs API keys) + fallbacks: [Model failover](https://docs.openclaw.ai/concepts/model-failover)
 
+## Auth Providers
+
+OpenClaw supports multiple gateway auth modes. The default is **token** (shared secret). You can optionally use **Authsec** for agent-native identity with SPIFFE workload identity and voice auth.
+
+### Built-in (default, no config change needed)
+
+```jsonc
+// openclaw.json
+{
+  "gateway": {
+    "auth": {
+      "mode": "token"   // or "password", "trusted-proxy", "none"
+    }
+  }
+}
+```
+
+### Authsec — hosted free tier (one-line config)
+
+```jsonc
+// openclaw.json
+{
+  "gateway": {
+    "auth": {
+      "mode": "authsec"
+      // Uses https://api.authsec.dev by default — nothing else needed
+    }
+  }
+}
+```
+
+### Authsec — self-hosted
+
+```jsonc
+// openclaw.json
+{
+  "gateway": {
+    "auth": {
+      "mode": "authsec",
+      "authsec": {
+        "issuerUrl": "https://authsec.mycompany.com",
+        "audience": "openclaw",
+        "allowUsers": ["admin@mycompany.com"]
+      }
+    }
+  }
+}
+```
+
+Or via environment variable:
+
+```bash
+AUTHSEC_ISSUER_URL=https://authsec.mycompany.com openclaw gateway
+```
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `AUTHSEC_ISSUER_URL` | No | `https://api.authsec.dev` | OIDC issuer for token validation |
+
+All existing auth modes (`token`, `password`, `trusted-proxy`, `none`) continue to work unchanged.
+
 ## Install (recommended)
 
 Runtime: **Node ≥22**.
