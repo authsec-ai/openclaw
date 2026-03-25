@@ -192,9 +192,9 @@ Add to `openclaw.json`:
 {
   "gateway": {
     "auth": {
-      "mode": "authsec"
-    }
-  }
+      "mode": "authsec",
+    },
+  },
 }
 ```
 
@@ -210,10 +210,10 @@ That's it. Tokens are validated against `https://api.authsec.dev` by default.
       "authsec": {
         "issuerUrl": "https://authsec.mycompany.com",
         "audience": "openclaw",
-        "allowUsers": ["admin@mycompany.com", "dev@mycompany.com"]
-      }
-    }
-  }
+        "allowUsers": ["admin@mycompany.com", "dev@mycompany.com"],
+      },
+    },
+  },
 }
 ```
 
@@ -225,15 +225,15 @@ AUTHSEC_ISSUER_URL=https://authsec.mycompany.com openclaw gateway
 
 ### Configuration reference
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `gateway.auth.mode` | `"authsec"` | — | Enables Authsec auth |
-| `gateway.auth.authsec.issuerUrl` | `string` | `https://api.authsec.dev` | OIDC issuer URL |
-| `gateway.auth.authsec.audience` | `string` | — | Expected JWT audience claim |
-| `gateway.auth.authsec.allowUsers` | `string[]` | — | User allowlist (emails/subjects) |
+| Field                             | Type        | Default                   | Description                      |
+| --------------------------------- | ----------- | ------------------------- | -------------------------------- |
+| `gateway.auth.mode`               | `"authsec"` | —                         | Enables Authsec auth             |
+| `gateway.auth.authsec.issuerUrl`  | `string`    | `https://api.authsec.dev` | OIDC issuer URL                  |
+| `gateway.auth.authsec.audience`   | `string`    | —                         | Expected JWT audience claim      |
+| `gateway.auth.authsec.allowUsers` | `string[]`  | —                         | User allowlist (emails/subjects) |
 
-| Env Variable | Default | Description |
-|---|---|---|
+| Env Variable         | Default                   | Description                   |
+| -------------------- | ------------------------- | ----------------------------- |
 | `AUTHSEC_ISSUER_URL` | `https://api.authsec.dev` | Overrides `authsec.issuerUrl` |
 
 ### Security notes

@@ -58,9 +58,9 @@ OpenClaw supports multiple gateway auth modes. The default is **token** (shared 
 {
   "gateway": {
     "auth": {
-      "mode": "token"   // or "password", "trusted-proxy", "none"
-    }
-  }
+      "mode": "token", // or "password", "trusted-proxy", "none"
+    },
+  },
 }
 ```
 
@@ -71,10 +71,10 @@ OpenClaw supports multiple gateway auth modes. The default is **token** (shared 
 {
   "gateway": {
     "auth": {
-      "mode": "authsec"
+      "mode": "authsec",
       // Uses https://api.authsec.dev by default — nothing else needed
-    }
-  }
+    },
+  },
 }
 ```
 
@@ -89,10 +89,10 @@ OpenClaw supports multiple gateway auth modes. The default is **token** (shared 
       "authsec": {
         "issuerUrl": "https://authsec.mycompany.com",
         "audience": "openclaw",
-        "allowUsers": ["admin@mycompany.com"]
-      }
-    }
-  }
+        "allowUsers": ["admin@mycompany.com"],
+      },
+    },
+  },
 }
 ```
 
@@ -102,9 +102,9 @@ Or via environment variable:
 AUTHSEC_ISSUER_URL=https://authsec.mycompany.com openclaw gateway
 ```
 
-| Variable | Required | Default | Description |
-|---|---|---|---|
-| `AUTHSEC_ISSUER_URL` | No | `https://api.authsec.dev` | OIDC issuer for token validation |
+| Variable             | Required | Default                   | Description                      |
+| -------------------- | -------- | ------------------------- | -------------------------------- |
+| `AUTHSEC_ISSUER_URL` | No       | `https://api.authsec.dev` | OIDC issuer for token validation |
 
 All existing auth modes (`token`, `password`, `trusted-proxy`, `none`) continue to work unchanged.
 

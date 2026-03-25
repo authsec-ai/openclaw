@@ -30,11 +30,11 @@
 
 ## Prerequisites
 
-| Requirement | Notes |
-|------------|-------|
-| Node.js 20+ | OpenClaw runtime |
+| Requirement        | Notes                                                                   |
+| ------------------ | ----------------------------------------------------------------------- |
+| Node.js 20+        | OpenClaw runtime                                                        |
 | An AuthSec account | Sign up at [authsec.ai](https://authsec.ai) or use the hosted free tier |
-| An AuthSec JWT | Obtained by logging into your AuthSec tenant |
+| An AuthSec JWT     | Obtained by logging into your AuthSec tenant                            |
 
 No additional dependencies are needed. The plugin uses native `fetch()` for all HTTP calls.
 
@@ -88,12 +88,12 @@ npm run build
 
 Four files were modified, one file was created:
 
-| File | Change |
-|------|--------|
-| `src/config/types.gateway.ts` | Added `"authsec"` to `GatewayAuthMode`, new `GatewayAuthSecConfig` type |
-| `src/gateway/auth-authsec.ts` | **NEW** — Zero-dep token verification (183 lines) |
-| `src/gateway/auth.ts` | Wired `authsec` mode into `authorizeGatewayConnect` and `resolveGatewayAuth` |
-| `src/gateway/startup-auth.ts` | Skip token/password auto-generation for `authsec` mode |
+| File                          | Change                                                                       |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| `src/config/types.gateway.ts` | Added `"authsec"` to `GatewayAuthMode`, new `GatewayAuthSecConfig` type      |
+| `src/gateway/auth-authsec.ts` | **NEW** — Zero-dep token verification (183 lines)                            |
+| `src/gateway/auth.ts`         | Wired `authsec` mode into `authorizeGatewayConnect` and `resolveGatewayAuth` |
+| `src/gateway/startup-auth.ts` | Skip token/password auto-generation for `authsec` mode                       |
 
 No dependencies were added. No existing behavior was changed.
 
@@ -108,6 +108,7 @@ The default issuer URL is `https://api.authsec.dev`. If you already have an Auth
 ### Option B: Use a self-hosted AuthSec instance
 
 If your organization runs AuthSec on-premise, get the issuer URL from your admin. It looks like:
+
 ```
 https://authsec.mycompany.com
 ```
@@ -130,9 +131,9 @@ How you obtain a JWT depends on your AuthSec setup:
 {
   "gateway": {
     "auth": {
-      "mode": "authsec"
-    }
-  }
+      "mode": "authsec",
+    },
+  },
 }
 ```
 
@@ -146,10 +147,10 @@ That's it. Tokens are validated against `https://api.authsec.dev` by default.
     "auth": {
       "mode": "authsec",
       "authsec": {
-        "issuerUrl": "https://authsec.mycompany.com"
-      }
-    }
-  }
+        "issuerUrl": "https://authsec.mycompany.com",
+      },
+    },
+  },
 }
 ```
 
@@ -162,13 +163,10 @@ That's it. Tokens are validated against `https://api.authsec.dev` by default.
       "mode": "authsec",
       "authsec": {
         "issuerUrl": "https://api.authsec.dev",
-        "allowUsers": [
-          "admin@example.com",
-          "developer@example.com"
-        ]
-      }
-    }
-  }
+        "allowUsers": ["admin@example.com", "developer@example.com"],
+      },
+    },
+  },
 }
 ```
 
@@ -181,10 +179,10 @@ That's it. Tokens are validated against `https://api.authsec.dev` by default.
       "mode": "authsec",
       "authsec": {
         "issuerUrl": "https://api.authsec.dev",
-        "audience": "openclaw"
-      }
-    }
-  }
+        "audience": "openclaw",
+      },
+    },
+  },
 }
 ```
 
@@ -296,9 +294,9 @@ wscat -c "ws://your-gateway:18789/ws?token=<your-authsec-jwt>"
   "remotes": {
     "my-gateway": {
       "url": "ws://your-gateway:18789",
-      "token": "<your-authsec-jwt>"
-    }
-  }
+      "token": "<your-authsec-jwt>",
+    },
+  },
 }
 ```
 
@@ -340,17 +338,17 @@ curl http://localhost:18789/
 
 ### openclaw.json fields
 
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `gateway.auth.mode` | `"authsec"` | — | Enables the AuthSec plugin |
-| `gateway.auth.authsec.issuerUrl` | `string` | `https://api.authsec.dev` | AuthSec issuer URL (OIDC discovery base) |
-| `gateway.auth.authsec.audience` | `string` | — | Expected JWT audience claim |
-| `gateway.auth.authsec.allowUsers` | `string[]` | — | Allowlist of emails/subjects |
+| Field                             | Type        | Default                   | Description                              |
+| --------------------------------- | ----------- | ------------------------- | ---------------------------------------- |
+| `gateway.auth.mode`               | `"authsec"` | —                         | Enables the AuthSec plugin               |
+| `gateway.auth.authsec.issuerUrl`  | `string`    | `https://api.authsec.dev` | AuthSec issuer URL (OIDC discovery base) |
+| `gateway.auth.authsec.audience`   | `string`    | —                         | Expected JWT audience claim              |
+| `gateway.auth.authsec.allowUsers` | `string[]`  | —                         | Allowlist of emails/subjects             |
 
 ### Environment variables
 
-| Variable | Default | Description |
-|----------|---------|-------------|
+| Variable             | Default                   | Description                               |
+| -------------------- | ------------------------- | ----------------------------------------- |
 | `AUTHSEC_ISSUER_URL` | `https://api.authsec.dev` | Overrides `authsec.issuerUrl` from config |
 
 ---
@@ -411,6 +409,7 @@ The plugin uses a two-phase validation strategy. No JWT library is needed — va
 ### Why two phases?
 
 AuthSec can operate in two modes:
+
 - As a **standard OIDC provider** (serves `/.well-known/openid-configuration`) — Phase 1 handles this
 - As a **native API** (issues HS256 JWTs, no OIDC discovery) — Phase 2 handles this
 
@@ -429,9 +428,9 @@ AuthSec offers a hosted free tier at `https://api.authsec.dev`.
 {
   "gateway": {
     "auth": {
-      "mode": "authsec"
-    }
-  }
+      "mode": "authsec",
+    },
+  },
 }
 ```
 
@@ -462,10 +461,10 @@ curl -X POST https://dev.api.authsec.dev/uflow/auth/enduser/login \
     "auth": {
       "mode": "authsec",
       "authsec": {
-        "issuerUrl": "https://authsec.mycompany.com"
-      }
-    }
-  }
+        "issuerUrl": "https://authsec.mycompany.com",
+      },
+    },
+  },
 }
 ```
 
@@ -476,11 +475,13 @@ AUTHSEC_ISSUER_URL=https://authsec.mycompany.com openclaw gateway
 ```
 
 The plugin will discover endpoints from:
+
 ```
 https://authsec.mycompany.com/.well-known/openid-configuration
 ```
 
 If OIDC discovery fails, it falls back to:
+
 ```
 https://authsec.mycompany.com/uflow/user/permissions/check
 ```
@@ -497,9 +498,9 @@ Any valid AuthSec token grants access:
 {
   "gateway": {
     "auth": {
-      "mode": "authsec"
-    }
-  }
+      "mode": "authsec",
+    },
+  },
 }
 ```
 
@@ -513,14 +514,15 @@ Only tokens belonging to listed users are accepted:
     "auth": {
       "mode": "authsec",
       "authsec": {
-        "allowUsers": ["alice@company.com", "bob@company.com"]
-      }
-    }
-  }
+        "allowUsers": ["alice@company.com", "bob@company.com"],
+      },
+    },
+  },
 }
 ```
 
 The check is case-insensitive and matches against both:
+
 - The `sub` (subject) claim from the token
 - The `email` claim from the token
 
@@ -549,6 +551,7 @@ services:
 2. Optionally uncomment `AUTHSEC_ISSUER_URL` in `docker-compose.yml` to override the issuer
 
 3. Start:
+
    ```bash
    docker compose up
    ```
@@ -564,11 +567,13 @@ These are the exact changes made to the OpenClaw source code. When submitting as
 ### Modified files
 
 **`src/config/types.gateway.ts`**
+
 - Added `"authsec"` to the `GatewayAuthMode` union type
 - Added `GatewayAuthSecConfig` type definition
 - Added `authsec?: GatewayAuthSecConfig` to `GatewayAuthConfig`
 
 **`src/gateway/auth.ts`**
+
 - Added `"authsec"` to `ResolvedGatewayAuthMode` and `GatewayAuthResult.method`
 - Added `authsec?: GatewayAuthSecConfig` to `ResolvedGatewayAuth`
 - Added authsec config merging in `resolveGatewayAuth()`
@@ -576,12 +581,14 @@ These are the exact changes made to the OpenClaw source code. When submitting as
 - Added validation stub in `assertGatewayAuthConfigured()`
 
 **`src/gateway/startup-auth.ts`**
+
 - Added `"authsec"` to mode checks in `shouldResolveGatewayTokenSecretRef()` and `shouldResolveGatewayPasswordSecretRef()` — skips token/password auto-generation
 - Added `authsec` merge in `mergeGatewayAuthConfig()`
 
 ### New files
 
 **`src/gateway/auth-authsec.ts`** (183 lines)
+
 - `verifyAuthSecToken()` — main entry point
 - `verifyViaUserinfo()` — OIDC discovery + userinfo validation
 - `verifyViaNativeApi()` — AuthSec native API fallback
@@ -601,6 +608,7 @@ These are the exact changes made to the OpenClaw source code. When submitting as
 ### "authsec_token_missing"
 
 The client didn't send a token. Ensure the gateway token is set:
+
 ```bash
 export OPENCLAW_GATEWAY_TOKEN=<your-authsec-jwt>
 ```
@@ -608,6 +616,7 @@ export OPENCLAW_GATEWAY_TOKEN=<your-authsec-jwt>
 ### "authsec_token_invalid"
 
 Both validation phases failed. Possible causes:
+
 - The JWT is malformed
 - The issuer URL is wrong (points to a server that doesn't recognize the token)
 - The AuthSec API is unreachable (network issue, firewall)
@@ -617,6 +626,7 @@ Check: `curl -v https://api.authsec.dev/uflow/user/permissions/check` to verify 
 ### "authsec_token_rejected"
 
 The issuer explicitly rejected the token (401/403). The token may be:
+
 - Expired
 - Revoked
 - Issued by a different tenant
@@ -630,6 +640,7 @@ The token is valid but the user doesn't have the `openclaw:access` permission in
 ### "authsec_user_not_allowed"
 
 The token is valid but the user's email/subject is not in the `allowUsers` list. Either:
+
 - Add the user to `allowUsers` in `openclaw.json`
 - Remove the `allowUsers` restriction entirely
 
@@ -642,6 +653,7 @@ If the issuer doesn't serve `/.well-known/openid-configuration`, the plugin fall
 OIDC discovery results are cached for 5 minutes. If you've changed your AuthSec configuration and the plugin is using old endpoints, wait 5 minutes or restart the gateway.
 
 To clear the cache programmatically:
+
 ```typescript
 import { clearAuthSecEndpointCache } from "./gateway/auth-authsec.js";
 clearAuthSecEndpointCache(); // clears all cached endpoints

@@ -151,7 +151,12 @@ function shouldResolveGatewayTokenSecretRef(params: {
   if (explicitMode === "token") {
     return true;
   }
-  if (explicitMode === "password" || explicitMode === "none" || explicitMode === "trusted-proxy" || explicitMode === "authsec") {
+  if (
+    explicitMode === "password" ||
+    explicitMode === "none" ||
+    explicitMode === "trusted-proxy" ||
+    explicitMode === "authsec"
+  ) {
     return false;
   }
 
@@ -192,7 +197,12 @@ function shouldResolveGatewayPasswordSecretRef(params: {
   if (explicitMode === "password") {
     return true;
   }
-  if (explicitMode === "token" || explicitMode === "none" || explicitMode === "trusted-proxy" || explicitMode === "authsec") {
+  if (
+    explicitMode === "token" ||
+    explicitMode === "none" ||
+    explicitMode === "trusted-proxy" ||
+    explicitMode === "authsec"
+  ) {
     return false;
   }
 
