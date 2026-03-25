@@ -24,6 +24,7 @@ import type { createSubsystemLogger } from "../../../logging/subsystem.js";
 import { roleScopesAllow } from "../../../shared/operator-scope-compat.js";
 import { isGatewayCliClient, isWebchatClient } from "../../../utils/message-channel.js";
 import { resolveRuntimeServiceVersion } from "../../../version.js";
+import type { AuthSecSessionStore } from "../../auth-authsec-session.js";
 import type { AuthRateLimiter } from "../../auth-rate-limit.js";
 import type { GatewayAuthResult, ResolvedGatewayAuth } from "../../auth.js";
 import { isLocalDirectRequest } from "../../auth.js";
@@ -146,6 +147,8 @@ export function attachGatewayWsMessageHandler(params: {
   rateLimiter?: AuthRateLimiter;
   /** Browser-origin fallback limiter (loopback is never exempt). */
   browserRateLimiter?: AuthRateLimiter;
+  /** In-memory OIDC session store for authsec OAuth redirect flow. */
+  authsecSessionStore?: AuthSecSessionStore;
   gatewayMethods: string[];
   events: string[];
   extraHandlers: GatewayRequestHandlers;
@@ -179,6 +182,7 @@ export function attachGatewayWsMessageHandler(params: {
     resolvedAuth,
     rateLimiter,
     browserRateLimiter,
+    authsecSessionStore,
     gatewayMethods,
     events,
     extraHandlers,
@@ -473,6 +477,7 @@ export function attachGatewayWsMessageHandler(params: {
           allowRealIpFallback,
           rateLimiter: authRateLimiter,
           clientIp: browserRateLimitClientIp,
+          authsecSessionStore,
         });
         const rejectUnauthorized = (failedAuth: GatewayAuthResult) => {
           const { authProvided, canRetryWithDeviceToken, recommendedNextStep } =

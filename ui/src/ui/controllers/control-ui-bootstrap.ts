@@ -11,6 +11,8 @@ export type ControlUiBootstrapState = {
   assistantAvatar: string | null;
   assistantAgentId: string | null;
   serverVersion: string | null;
+  authMode: string | null;
+  authsecLoginUrl: string | null;
 };
 
 export async function loadControlUiBootstrapConfig(state: ControlUiBootstrapState) {
@@ -45,6 +47,8 @@ export async function loadControlUiBootstrapConfig(state: ControlUiBootstrapStat
     state.assistantAvatar = normalized.avatar;
     state.assistantAgentId = normalized.agentId ?? null;
     state.serverVersion = parsed.serverVersion ?? null;
+    state.authMode = parsed.authMode ?? null;
+    state.authsecLoginUrl = parsed.authsecLoginUrl ?? null;
   } catch {
     // Ignore bootstrap failures; UI will update identity after connecting.
   }

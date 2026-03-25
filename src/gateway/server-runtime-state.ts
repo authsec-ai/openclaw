@@ -11,6 +11,7 @@ import {
   resolveActivePluginHttpRouteRegistry,
 } from "../plugins/runtime.js";
 import type { RuntimeEnv } from "../runtime.js";
+import type { AuthSecSessionStore } from "./auth-authsec-session.js";
 import type { AuthRateLimiter } from "./auth-rate-limit.js";
 import type { ResolvedGatewayAuth } from "./auth.js";
 import type { ChatAbortControllerEntry } from "./chat-abort.js";
@@ -60,6 +61,8 @@ export async function createGatewayRuntimeState(params: {
   resolvedAuth: ResolvedGatewayAuth;
   /** Optional rate limiter for auth brute-force protection. */
   rateLimiter?: AuthRateLimiter;
+  /** In-memory OIDC session store for authsec OAuth redirect flow. */
+  authsecSessionStore?: AuthSecSessionStore;
   gatewayTls?: GatewayTlsRuntime;
   hooksConfig: () => HooksConfigResolved | null;
   getHookClientIpConfig: () => HookClientIpConfig;
@@ -175,6 +178,7 @@ export async function createGatewayRuntimeState(params: {
         shouldEnforcePluginGatewayAuth,
         resolvedAuth: params.resolvedAuth,
         rateLimiter: params.rateLimiter,
+        authsecSessionStore: params.authsecSessionStore,
         getReadiness: params.getReadiness,
         tlsOptions: params.gatewayTls?.enabled ? params.gatewayTls.tlsOptions : undefined,
       });

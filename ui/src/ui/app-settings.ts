@@ -121,6 +121,17 @@ export function applySettingsFromUrl(host: SettingsHost) {
     shouldCleanUrl = true;
   }
 
+  // AuthSec OIDC callback: session token delivered via URL fragment
+  const authsecSession = hashParams.get("authsec_session");
+  if (authsecSession != null) {
+    const sessionToken = authsecSession.trim();
+    if (sessionToken && sessionToken !== host.settings.token) {
+      applySettings(host, { ...host.settings, token: sessionToken });
+    }
+    hashParams.delete("authsec_session");
+    shouldCleanUrl = true;
+  }
+
   if (shouldResetSessionForToken) {
     host.sessionKey = "main";
     applySettings(host, {

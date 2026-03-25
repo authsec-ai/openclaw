@@ -1,4 +1,5 @@
 import type { IncomingMessage } from "node:http";
+import type { AuthSecSessionStore } from "../../auth-authsec-session.js";
 import {
   AUTH_RATE_LIMIT_SCOPE_DEVICE_TOKEN,
   AUTH_RATE_LIMIT_SCOPE_SHARED_SECRET,
@@ -90,6 +91,8 @@ export async function resolveConnectAuthState(params: {
   allowRealIpFallback: boolean;
   rateLimiter?: AuthRateLimiter;
   clientIp?: string;
+  /** In-memory OIDC session store for authsec OAuth redirect flow. */
+  authsecSessionStore?: AuthSecSessionStore;
 }): Promise<ConnectAuthState> {
   const sharedConnectAuth = resolveSharedConnectAuth(params.connectAuth);
   const sharedAuthProvided = Boolean(sharedConnectAuth);
@@ -109,6 +112,7 @@ export async function resolveConnectAuthState(params: {
     rateLimiter: hasDeviceTokenCandidate ? undefined : params.rateLimiter,
     clientIp: params.clientIp,
     rateLimitScope: AUTH_RATE_LIMIT_SCOPE_SHARED_SECRET,
+    authsecSessionStore: params.authsecSessionStore,
   });
 
   if (

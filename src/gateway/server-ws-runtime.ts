@@ -32,6 +32,7 @@ export function attachGatewayWsHandlers(params: GatewayWsRuntimeParams) {
     resolvedAuth: params.resolvedAuth,
     rateLimiter: params.rateLimiter,
     browserRateLimiter: params.browserRateLimiter,
+    authsecSessionStore: params.authsecSessionStore,
     gatewayMethods: params.gatewayMethods,
     events: params.events,
     logGateway: params.logGateway,

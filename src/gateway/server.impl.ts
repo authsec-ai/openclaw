@@ -66,6 +66,7 @@ import {
   resolveCommandSecretsFromActiveRuntimeSnapshot,
 } from "../secrets/runtime.js";
 import { runSetupWizard } from "../wizard/setup.js";
+import { AuthSecSessionStore } from "./auth-authsec-session.js";
 import { createAuthRateLimiter, type AuthRateLimiter } from "./auth-rate-limit.js";
 import { startChannelHealthMonitor } from "./channel-health-monitor.js";
 import { startGatewayConfigReloader } from "./config-reload.js";
@@ -573,6 +574,12 @@ export async function startGatewayServer(
   const { rateLimiter: authRateLimiter, browserRateLimiter: browserAuthRateLimiter } =
     createGatewayAuthRateLimiters(rateLimitConfig);
 
+  // Create in-memory OIDC session store when authsec mode + clientId is configured.
+  const authsecSessionStore =
+    resolvedAuth.mode === "authsec" && resolvedAuth.authsec?.clientId
+      ? new AuthSecSessionStore()
+      : undefined;
+
   let controlUiRootState: ControlUiRootState | undefined;
   if (controlUiRootOverride) {
     const resolvedOverride = resolveControlUiRootOverrideSync(controlUiRootOverride);
@@ -667,6 +674,7 @@ export async function startGatewayServer(
     strictTransportSecurityHeader,
     resolvedAuth,
     rateLimiter: authRateLimiter,
+    authsecSessionStore,
     gatewayTls,
     hooksConfig: () => hooksConfig,
     getHookClientIpConfig: () => hookClientIpConfig,
@@ -941,6 +949,7 @@ export async function startGatewayServer(
     resolvedAuth,
     rateLimiter: authRateLimiter,
     browserRateLimiter: browserAuthRateLimiter,
+    authsecSessionStore,
     gatewayMethods,
     events: GATEWAY_EVENTS,
     logGateway: log,

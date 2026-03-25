@@ -6,4 +6,8 @@ export type ControlUiBootstrapConfig = {
   assistantAvatar: string;
   assistantAgentId: string;
   serverVersion?: string;
+  /** Gateway auth mode (e.g. "token", "authsec"). */
+  authMode?: string;
+  /** URL for the AuthSec OIDC login redirect (present when authsec + clientId configured). */
+  authsecLoginUrl?: string;
 };

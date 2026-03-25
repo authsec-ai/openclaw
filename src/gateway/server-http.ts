@@ -15,6 +15,8 @@ import { loadConfig } from "../config/config.js";
 import type { createSubsystemLogger } from "../logging/subsystem.js";
 import { handleSlackHttpRequest } from "../plugin-sdk/slack.js";
 import { safeEqualSecret } from "../security/secret-equal.js";
+import { handleAuthSecOidcRequest } from "./auth-authsec-oidc.js";
+import type { AuthSecSessionStore } from "./auth-authsec-session.js";
 import {
   AUTH_RATE_LIMIT_SCOPE_HOOK_AUTH,
   createAuthRateLimiter,
@@ -729,6 +731,8 @@ export function createGatewayHttpServer(opts: {
   resolvedAuth: ResolvedGatewayAuth;
   /** Optional rate limiter for auth brute-force protection. */
   rateLimiter?: AuthRateLimiter;
+  /** In-memory OIDC session store for authsec OAuth redirect flow. */
+  authsecSessionStore?: AuthSecSessionStore;
   getReadiness?: ReadinessChecker;
   tlsOptions?: TlsOptions;
 }): HttpServer {
@@ -749,6 +753,7 @@ export function createGatewayHttpServer(opts: {
     resolvedAuth,
     rateLimiter,
     getReadiness,
+    authsecSessionStore,
   } = opts;
   const httpServer: HttpServer = opts.tlsOptions
     ? createHttpsServer(opts.tlsOptions, (req, res) => {
@@ -790,6 +795,26 @@ export function createGatewayHttpServer(opts: {
           name: "hooks",
           run: () => handleHooksRequest(req, res),
         },
+      ];
+
+      // AuthSec OIDC routes (login + callback) — unauthenticated, before auth-gated stages
+      if (
+        resolvedAuth.mode === "authsec" &&
+        resolvedAuth.authsec?.clientId &&
+        authsecSessionStore
+      ) {
+        requestStages.push({
+          name: "authsec-oidc",
+          run: () =>
+            handleAuthSecOidcRequest(req, res, {
+              basePath: controlUiBasePath,
+              authsecConfig: resolvedAuth.authsec!,
+              sessionStore: authsecSessionStore,
+            }),
+        });
+      }
+
+      requestStages.push(
         {
           name: "tools-invoke",
           run: () =>
@@ -804,7 +829,7 @@ export function createGatewayHttpServer(opts: {
           name: "slack",
           run: () => handleSlackHttpRequest(req, res),
         },
-      ];
+      );
       if (openResponsesEnabled) {
         requestStages.push({
           name: "openresponses",
@@ -892,6 +917,10 @@ export function createGatewayHttpServer(opts: {
               resolveAvatar: (agentId) => resolveAgentAvatar(configSnapshot, agentId),
             }),
         });
+        const authsecLoginUrl =
+          resolvedAuth.mode === "authsec" && resolvedAuth.authsec?.clientId
+            ? `${controlUiBasePath || ""}/__openclaw/auth/login`
+            : undefined;
         requestStages.push({
           name: "control-ui-http",
           run: () =>
@@ -899,6 +928,8 @@ export function createGatewayHttpServer(opts: {
               basePath: controlUiBasePath,
               config: configSnapshot,
               root: controlUiRoot,
+              authMode: resolvedAuth.mode,
+              authsecLoginUrl,
             }),
         });
       }

@@ -24,6 +24,8 @@ describe("loadControlUiBootstrapConfig", () => {
       assistantAvatar: null,
       assistantAgentId: null,
       serverVersion: null,
+      authMode: null,
+      authsecLoginUrl: null,
     };
 
     await loadControlUiBootstrapConfig(state);
@@ -50,6 +52,8 @@ describe("loadControlUiBootstrapConfig", () => {
       assistantAvatar: null,
       assistantAgentId: null,
       serverVersion: null,
+      authMode: null,
+      authsecLoginUrl: null,
     };
 
     await loadControlUiBootstrapConfig(state);
@@ -73,6 +77,8 @@ describe("loadControlUiBootstrapConfig", () => {
       assistantAvatar: null,
       assistantAgentId: null,
       serverVersion: null,
+      authMode: null,
+      authsecLoginUrl: null,
     };
 
     await loadControlUiBootstrapConfig(state);

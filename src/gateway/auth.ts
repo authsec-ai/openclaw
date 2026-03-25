@@ -8,13 +8,14 @@ import type {
 import { resolveSecretInputRef } from "../config/types.secrets.js";
 import { readTailscaleWhoisIdentity, type TailscaleWhoisIdentity } from "../infra/tailscale.js";
 import { safeEqualSecret } from "../security/secret-equal.js";
+import type { AuthSecSessionStore } from "./auth-authsec-session.js";
+// Authsec plugin – agent-native auth with SPIFFE workload identity + voice auth
+import { verifyAuthSecToken } from "./auth-authsec.js";
 import {
   AUTH_RATE_LIMIT_SCOPE_SHARED_SECRET,
   type AuthRateLimiter,
   type RateLimitCheckResult,
 } from "./auth-rate-limit.js";
-// Authsec plugin – agent-native auth with SPIFFE workload identity + voice auth
-import { verifyAuthSecToken } from "./auth-authsec.js";
 import { resolveGatewayCredentialsFromValues } from "./credentials.js";
 import {
   isLocalishHost,
@@ -88,6 +89,8 @@ export type AuthorizeGatewayConnectParams = {
   rateLimitScope?: string;
   /** Trust X-Real-IP only when explicitly enabled. */
   allowRealIpFallback?: boolean;
+  /** In-memory OIDC session store for authsec mode (OAuth redirect flow). */
+  authsecSessionStore?: AuthSecSessionStore;
 };
 
 type TailscaleUser = {
@@ -426,6 +429,28 @@ export async function authorizeGatewayConnect(
     if (!connectAuth?.token) {
       return { ok: false, reason: "authsec_token_missing" };
     }
+
+    // Check OIDC session store first (OAuth redirect flow)
+    const sessionStore = params.authsecSessionStore;
+    if (sessionStore) {
+      const session = sessionStore.getSession(connectAuth.token);
+      if (session) {
+        // Defense in depth: re-check allowUsers against session identity
+        const authsecCfg = auth.authsec ?? {};
+        if (authsecCfg.allowUsers && authsecCfg.allowUsers.length > 0) {
+          const identities = [session.user, session.email].filter(Boolean) as string[];
+          const allowed = authsecCfg.allowUsers.some((u) =>
+            identities.some((id) => id.toLowerCase() === u.toLowerCase()),
+          );
+          if (!allowed) {
+            return { ok: false, reason: "authsec_user_not_allowed" };
+          }
+        }
+        return { ok: true, method: "authsec", user: session.user };
+      }
+    }
+
+    // Fallback: raw JWT verification (token-paste flow)
     const authsecConfig = auth.authsec ?? { issuerUrl: "https://api.authsec.dev" };
     const result = await verifyAuthSecToken(connectAuth.token, authsecConfig);
     if (result.ok) {

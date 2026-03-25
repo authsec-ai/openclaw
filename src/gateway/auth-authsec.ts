@@ -19,17 +19,19 @@ export type AuthSecVerifyResult =
   | { ok: true; user: string; email?: string }
   | { ok: false; reason: string };
 
-/** Cache for discovered OIDC endpoints. */
-type OidcEndpoints = {
+/** Discovered OIDC endpoints from .well-known/openid-configuration. */
+export type OidcEndpoints = {
   userinfo_endpoint?: string;
   introspection_endpoint?: string;
+  authorization_endpoint?: string;
+  token_endpoint?: string;
   issuer: string;
 };
 
 const endpointCache = new Map<string, { endpoints: OidcEndpoints; fetchedAt: number }>();
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
-async function discoverOidcEndpoints(issuerUrl: string): Promise<OidcEndpoints | null> {
+export async function discoverOidcEndpoints(issuerUrl: string): Promise<OidcEndpoints | null> {
   const cached = endpointCache.get(issuerUrl);
   if (cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
     return cached.endpoints;
@@ -72,6 +74,9 @@ export async function verifyAuthSecToken(
   // Try OIDC userinfo first (works for both OIDC and native AuthSec tokens)
   const userinfoResult = await verifyViaUserinfo(token, issuerUrl);
   if (userinfoResult) {
+    if (!userinfoResult.ok) {
+      return userinfoResult;
+    }
     // Enforce allowUsers if configured
     if (config.allowUsers && config.allowUsers.length > 0) {
       const identities = [userinfoResult.user, userinfoResult.email].filter(Boolean) as string[];
@@ -88,6 +93,9 @@ export async function verifyAuthSecToken(
   // Fallback: try AuthSec native permissions check endpoint
   const nativeResult = await verifyViaNativeApi(token, issuerUrl);
   if (nativeResult) {
+    if (!nativeResult.ok) {
+      return nativeResult;
+    }
     if (config.allowUsers && config.allowUsers.length > 0) {
       const identities = [nativeResult.user, nativeResult.email].filter(Boolean) as string[];
       const allowed = config.allowUsers.some((u) =>
@@ -158,7 +166,7 @@ async function verifyViaNativeApi(
 
     const body = (await resp.json()) as Record<string, unknown>;
     const userId = typeof body.user_id === "string" ? body.user_id : undefined;
-    const email = typeof body.email_id === "string" ? (body.email_id as string) : undefined;
+    const email = typeof body.email_id === "string" ? body.email_id : undefined;
     const hasPermission = body.has_permission === true;
 
     if (!hasPermission) {

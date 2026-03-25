@@ -6,6 +6,7 @@ import { upsertPresence } from "../../infra/system-presence.js";
 import type { createSubsystemLogger } from "../../logging/subsystem.js";
 import { truncateUtf16Safe } from "../../utils.js";
 import { isWebchatClient } from "../../utils/message-channel.js";
+import type { AuthSecSessionStore } from "../auth-authsec-session.js";
 import type { AuthRateLimiter } from "../auth-rate-limit.js";
 import type { ResolvedGatewayAuth } from "../auth.js";
 import { isLoopbackAddress } from "../net.js";
@@ -70,6 +71,8 @@ export type GatewayWsSharedHandlerParams = {
   rateLimiter?: AuthRateLimiter;
   /** Browser-origin fallback limiter (loopback is never exempt). */
   browserRateLimiter?: AuthRateLimiter;
+  /** In-memory OIDC session store for authsec OAuth redirect flow. */
+  authsecSessionStore?: AuthSecSessionStore;
   gatewayMethods: string[];
   events: string[];
 };
@@ -101,6 +104,7 @@ export function attachGatewayWsConnectionHandler(params: AttachGatewayWsConnecti
     resolvedAuth,
     rateLimiter,
     browserRateLimiter,
+    authsecSessionStore,
     gatewayMethods,
     events,
     logGateway,
@@ -291,6 +295,7 @@ export function attachGatewayWsConnectionHandler(params: AttachGatewayWsConnecti
       resolvedAuth,
       rateLimiter,
       browserRateLimiter,
+      authsecSessionStore,
       gatewayMethods,
       events,
       extraHandlers,

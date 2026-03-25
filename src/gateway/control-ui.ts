@@ -39,6 +39,10 @@ export type ControlUiRequestOptions = {
   config?: OpenClawConfig;
   agentId?: string;
   root?: ControlUiRootState;
+  /** Resolved gateway auth mode (e.g. "token", "authsec"). */
+  authMode?: string;
+  /** AuthSec OIDC login URL (present when authsec + clientId configured). */
+  authsecLoginUrl?: string;
 };
 
 export type ControlUiRootState =
@@ -358,6 +362,8 @@ export function handleControlUiHttpRequest(
       assistantAvatar: avatarValue ?? identity.avatar,
       assistantAgentId: identity.agentId,
       serverVersion: resolveRuntimeServiceVersion(process.env),
+      authMode: opts?.authMode,
+      authsecLoginUrl: opts?.authsecLoginUrl,
     } satisfies ControlUiBootstrapConfig);
     return true;
   }

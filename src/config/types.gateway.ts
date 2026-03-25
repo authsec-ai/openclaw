@@ -136,6 +136,22 @@ export type GatewayAuthSecConfig = {
    */
   issuerUrl?: string;
   /**
+   * OIDC client ID. When set, enables the browser OAuth redirect flow
+   * (Authorization Code + PKCE). Without this, only JWT-paste auth is available.
+   */
+  clientId?: string;
+  /**
+   * OIDC client secret. Required by some IdPs even for public clients.
+   * Sent during the authorization code exchange.
+   */
+  clientSecret?: string;
+  /**
+   * Explicit callback URL for the OIDC redirect flow. Required when the gateway
+   * is behind a reverse proxy whose public URL differs from the Host header.
+   * Example: "https://gateway.example.com/__openclaw/auth/callback"
+   */
+  callbackUrl?: string;
+  /**
    * Optional audience claim to validate in incoming JWTs.
    * When set, tokens without this audience are rejected.
    */

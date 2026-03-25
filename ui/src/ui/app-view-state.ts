@@ -57,6 +57,8 @@ export type AppViewState = {
   assistantName: string;
   assistantAvatar: string | null;
   assistantAgentId: string | null;
+  authMode: string | null;
+  authsecLoginUrl: string | null;
   sessionKey: string;
   chatLoading: boolean;
   chatSending: boolean;
